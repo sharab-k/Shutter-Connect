@@ -2,9 +2,27 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fmtDate, fmtTime, todayISO } from '../../lib/utils';
 import { Bell, BadgeCheck, CheckCircle2, CreditCard, FolderDown, Loader2, LogOut, RotateCcw, ShieldCheck, UserCheck } from 'lucide-react';
-import { Badge, Field, Modal, PageHeader, Stars, Toggle, useToast } from '../../components/ui';
+import { Avatar, Badge, Field, Modal, PageHeader, Stars, Toggle, useToast } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
 import { SUBSCRIPTION_PRICE } from '../../data/types';
+
+/** Downscale to a 256px square data URL so it fits in local storage. */
+function pickAvatar(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height);
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      c.getContext('2d')!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
 
 export default function Settings() {
   const { user, pro, updateUser, updatePro, verifyId, logout, resetDemo, clientRating, db } = useStore();
@@ -12,6 +30,8 @@ export default function Settings() {
   const toast = useToast();
   const [name, setName] = useState(user!.name);
   const [email, setEmail] = useState(user!.email);
+  const [username, setUsername] = useState(user!.username ?? '');
+  const [bio, setBio] = useState(user!.bio ?? '');
   const [stripeOpen, setStripeOpen] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
   const [idOpen, setIdOpen] = useState(false);
@@ -23,7 +43,7 @@ export default function Settings() {
 
   const save = () => {
     if (name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email)) return toast('Please enter a valid name and email.', 'error');
-    updateUser({ name: name.trim(), email: email.trim() });
+    updateUser({ name: name.trim(), email: email.trim(), ...(user!.role === 'client' ? { username: username.trim().replace(/^@/, '').replace(/[^a-zA-Z0-9_.]/g, '').toLowerCase(), bio: bio.trim().slice(0, 160) } : {}) });
     toast('Settings saved.');
   };
 
@@ -33,7 +53,19 @@ export default function Settings() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card space-y-4 p-5 sm:p-6">
           <h2 className="text-lg font-extrabold">Profile</h2>
+          {user!.role === 'client' && (
+            <div className="flex items-center gap-4">
+              <Avatar name={user!.name} src={user!.avatar} size={72} />
+              <label className="btn btn-outline cursor-pointer">Change photo<input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) pickAvatar(f).then((a) => { updateUser({ avatar: a }); toast('Profile picture updated.'); }).catch(() => toast('Could not read that image.', 'error')); }} /></label>
+            </div>
+          )}
           <Field label="Full name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+          {user!.role === 'client' && (
+            <>
+              <Field label="Username"><input className="input" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. alexm" maxLength={24} /></Field>
+              <Field label="Short bio" hint="Photographers see this on your public profile."><textarea className="input min-h-[84px]" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={160} placeholder="A line or two about you" /></Field>
+            </>
+          )}
           <Field label="Email"><input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           <div className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 p-3.5">
             <div><p className="text-sm font-extrabold">Email reminders</p><p className="text-xs text-slate-500">Get automatic reminders before upcoming bookings.</p></div>

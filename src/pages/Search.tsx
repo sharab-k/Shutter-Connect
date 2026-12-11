@@ -24,7 +24,6 @@ export default function SearchPage() {
   const maxPrice = Number(sp.get('max') ?? 0);
   const minRating = Number(sp.get('rating') ?? 0);
   const radius = Number(sp.get('radius') ?? 0);
-  const vettedOnly = sp.get('vetted') === '1';
   const date = sp.get('date') ?? '';
   const sort = sp.get('sort') ?? 'rating';
 
@@ -41,7 +40,6 @@ export default function SearchPage() {
       if (p.status !== 'approved' || !p.subscriptionActive || p.services.length === 0) return false;
       if (niche && !p.niches.includes(niche)) return false;
       if (city && (radius > 0 ? milesBetween(city, p.city) > radius : p.city !== city)) return false;
-      if (vettedOnly && !p.vetted) return false;
       const from = Math.min(...p.services.map((s) => s.price));
       if (maxPrice && from > maxPrice) return false;
       if (minRating && ratingOf(p.id).avg < minRating) return false;
@@ -57,7 +55,7 @@ export default function SearchPage() {
     });
     const price = (p: (typeof list)[number]) => Math.min(...p.services.map((s) => s.price));
     return list.sort((a, b) => (sort === 'price' ? price(a) - price(b) : sort === 'reviews' ? ratingOf(b.id).count - ratingOf(a.id).count : ratingOf(b.id).avg - ratingOf(a.id).avg));
-  }, [db, q, niche, city, radius, maxPrice, minRating, vettedOnly, date, sort, ratingOf]);
+  }, [db, q, niche, city, radius, maxPrice, minRating, date, sort, ratingOf]);
 
   const liveIds = useMemo(() => new Set(db.photographers.filter((p) => p.status === 'approved' && p.subscriptionActive).map((p) => p.id)), [db.photographers]);
   const posts = useMemo(() => {
@@ -74,7 +72,7 @@ export default function SearchPage() {
       .sort((a, b) => likeCount(b) - likeCount(a));
   }, [db.posts, db.photographers, liveIds, q, niche, city]);
 
-  const active = [city, maxPrice, minRating, vettedOnly, date, radius].filter(Boolean).length;
+  const active = [city, maxPrice, minRating, date, radius].filter(Boolean).length;
 
   const Filters = (
     <div className="space-y-5">
@@ -113,10 +111,6 @@ export default function SearchPage() {
           <option value={4.5}>4.5 and up</option>
         </select>
       </label>
-      <label className="flex cursor-pointer items-center gap-3">
-        <input type="checkbox" checked={vettedOnly} onChange={(e) => set('vetted', e.target.checked ? '1' : '')} className="h-5 w-5 rounded accent-brand-600" />
-        <span className="text-sm font-semibold">Vetted photographers only</span>
-      </label>
       <div className="flex gap-2 pt-1">
         {active > 0 && <button onClick={clear} className="btn btn-outline flex-1">Reset</button>}
         <button onClick={() => setShowFilters(false)} className="btn btn-primary flex-1">Show {results.length} result{results.length !== 1 && 's'}</button>
@@ -126,36 +120,41 @@ export default function SearchPage() {
 
   return (
     <div className="mx-auto max-w-[935px]">
-      <div className="sticky top-0 z-20 -mx-4 bg-surface/95 px-4 pb-1 pt-3 backdrop-blur sm:mx-0 sm:px-0">
-        <div className="flex gap-2">
+      <div className="px-1 pb-6 pt-10 text-center sm:pb-8 sm:pt-16">
+        <h1 className="font-display text-[2.6rem] leading-[.95] sm:text-6xl">Who's capturing <em className="text-brand-600">your moment?</em></h1>
+        <p className="mx-auto mt-3 max-w-md text-slate-500">Search by photographer, style, city or #tag.</p>
+        <div className="mx-auto mt-6 flex max-w-2xl gap-2">
           <div className="relative flex-1">
-            <SearchIcon size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input className="input !min-h-[44px] !bg-slate-100 !pl-10 focus:!bg-white" placeholder="Search photographers, styles, #tags" value={q} onChange={(e) => set('q', e.target.value)} aria-label="Search" />
+            <SearchIcon size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input className="input !min-h-[56px] !rounded-2xl !bg-white !pl-12 text-base shadow-lift" placeholder="Search photographers" value={q} onChange={(e) => set('q', e.target.value)} aria-label="Search" />
             {q && <button className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-slate-400 hover:bg-slate-200" aria-label="Clear search" onClick={() => set('q', '')}><X size={16} /></button>}
           </div>
-          <button className="btn btn-outline !min-h-[44px] !px-3.5" onClick={() => setShowFilters(true)} aria-label="Filters"><SlidersHorizontal size={18} /><span className="hidden sm:inline">Filters</span>{active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">{active}</span>}</button>
+          <button className="btn btn-outline !min-h-[56px] !rounded-2xl !px-4" onClick={() => setShowFilters(true)} aria-label="Filters"><SlidersHorizontal size={18} /><span className="hidden sm:inline">Filters</span>{active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">{active}</span>}</button>
         </div>
-        <div className="scrollbar-none -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="list" aria-label="Categories">
+      </div>
+
+      <div className="sticky top-0 z-20 -mx-4 bg-surface/95 px-4 pb-2 pt-3 backdrop-blur sm:mx-0 sm:px-0">
+        <div className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="list" aria-label="Categories">
           {['', ...NICHES].map((n) => (
             <button key={n || 'all'} role="listitem" aria-pressed={niche === n} onClick={() => set('niche', n)} className={cn('shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition', niche === n ? 'bg-ink text-white' : 'bg-slate-100 hover:bg-slate-200')}>{n || 'All'}</button>
           ))}
         </div>
-        <div className="mt-3 flex border-b border-line" role="tablist">
+        <div className="mt-4 flex border-b border-line" role="tablist">
           {([['pros', 'Photographers'], ['posts', 'Posts']] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => set('tab', id === 'pros' ? '' : id)} className={cn('-mb-px flex-1 border-b-2 py-3 text-sm font-bold transition sm:flex-none sm:px-10', tab === id ? 'border-ink' : 'border-transparent text-slate-400')}>{label}</button>
           ))}
         </div>
       </div>
 
-      <div className="mt-4" aria-live="polite">
+      <div className="mt-5" aria-live="polite">
         {tab === 'pros' ? (
           <>
-            <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
+            <div className="mb-4 flex items-center justify-between text-sm text-slate-500">
               <span>{results.length} photographer{results.length !== 1 && 's'}</span>
               <select className="rounded-lg bg-transparent py-1 pr-1 text-sm font-semibold outline-none" value={sort} onChange={(e) => set('sort', e.target.value)} aria-label="Sort"><option value="rating">Top rated</option><option value="reviews">Most reviewed</option><option value="price">Lowest price</option></select>
             </div>
             {results.length === 0 ? <EmptyState icon={<SearchIcon />} title="No photographers match" text="Try removing a filter or searching a nearby city." action={<button className="btn btn-primary" onClick={clear}>Reset filters</button>} /> : (
-              <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">{results.map((p) => <ProCard key={p.id} p={p} />)}</div>
+              <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{results.map((p) => <ProCard key={p.id} p={p} />)}</div>
             )}
           </>
         ) : posts.length === 0 ? (

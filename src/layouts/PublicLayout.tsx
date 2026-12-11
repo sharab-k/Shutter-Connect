@@ -7,7 +7,7 @@ import { cn } from '../lib/utils';
 
 const YEAR = new Date().getFullYear();
 const links = [
-  { to: '/photographers', label: 'Explore' },
+  { to: '/photographers', label: 'Search' },
   { to: '/for-photographers', label: 'For photographers' },
 ];
 
@@ -58,7 +58,7 @@ export default function PublicLayout() {
         <div className="container-x flex flex-col items-start justify-between gap-6 py-10 sm:flex-row sm:items-center">
           <div><Logo /><p className="mt-2 text-sm text-slate-500">A new way of doing business as a photographer.</p></div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-600" aria-label="Footer">
-            <Link to="/photographers" className="hover:text-ink">Explore</Link>
+            <Link to="/photographers" className="hover:text-ink">Search</Link>
             <Link to="/for-photographers" className="hover:text-ink">For photographers</Link>
             <Link to="/login" className="hover:text-ink">Log in</Link>
           </nav>

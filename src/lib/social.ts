@@ -62,8 +62,11 @@ export function useBase() {
   const inApp = useLocation().pathname.startsWith('/app');
   return {
     inApp,
-    explore: inApp ? '/app/explore' : '/photographers',
+    explore: inApp ? '/app/search' : '/photographers',
     pro: (id: string) => (inApp ? `/app/p/${id}` : `/photographers/${id}`),
     book: (id: string, qs = '') => (inApp ? `/app/p/${id}/book${qs}` : `/photographers/${id}/book${qs}`),
   };
 }
+
+/** Public handle for a user: their chosen username, else derived from their name. */
+export const usernameOf = (u: { name: string; username?: string }) => u.username || u.name.toLowerCase().replace(/[^a-z0-9]+/g, '');

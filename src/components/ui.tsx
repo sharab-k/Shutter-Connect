@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BadgeCheck, CheckCircle2, ImageOff, Star, X, AlertCircle, Info } from 'lucide-react';
+import { CheckCircle2, ImageOff, Star, X, AlertCircle, Info } from 'lucide-react';
 import { cn, img, initials } from '../lib/utils';
 import ArtPhoto from './ArtPhoto';
 import type { BookingStatus } from '../data/types';
@@ -20,7 +20,8 @@ export function Logo({ light = false, mark = false, className }: { light?: boole
 
 const palette = ['from-brand-600 to-plum-500', 'from-teal-500 to-brand-600', 'from-plum-500 to-plum-300', 'from-brand-800 to-brand-500', 'from-teal-600 to-plum-500'];
 
-export function Avatar({ name, size = 40, className }: { name: string; size?: number; className?: string }) {
+export function Avatar({ name, size = 40, className, src }: { name: string; size?: number; className?: string; src?: string }) {
+  if (src) return <img src={src} alt="" aria-hidden width={size} height={size} className={cn('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />;
   const hue = palette[(name.charCodeAt(0) + name.length) % palette.length];
   return (
     <span
@@ -97,11 +98,6 @@ export function Badge({ children, tone = 'slate', className }: { children: React
   return <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold', tones[tone], className)}>{children}</span>;
 }
 
-export const VettedBadge = () => (
-  <Badge tone="yellow">
-    <BadgeCheck size={13} /> Stamp of Approval
-  </Badge>
-);
 
 const statusTone: Record<BookingStatus, 'amber' | 'green' | 'red' | 'slate' | 'blue'> = {
   requested: 'amber',

@@ -12,6 +12,7 @@ import ForPhotographers from './pages/ForPhotographers';
 import { Login, Signup } from './pages/Auth';
 import Dashboard from './pages/app/Dashboard';
 import Feed from './pages/app/Feed';
+import ClientProfile from './pages/app/ClientProfile';
 import AdminDashboard from './pages/admin/Metrics';
 import Bookings from './pages/app/Bookings';
 import BookingDetail from './pages/app/BookingDetail';
@@ -44,7 +45,8 @@ function Only({ roles, children }: { roles: Role[]; children: ReactNode }) {
 
 function AppIndex() {
   const { user } = useStore();
-  return user?.role === 'admin' ? <AdminDashboard /> : <Feed />;
+  if (user?.role === 'admin') return <AdminDashboard />;
+  return user?.role === 'photographer' ? <Dashboard /> : <SearchPage />;
 }
 
 export default function App() {
@@ -56,7 +58,7 @@ export default function App() {
           <Routes>
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
-              <Route path="/photographers" element={<SearchPage />} />
+              <Route path="/photographers" element={<div className="container-x pb-10 pt-1"><SearchPage /></div>} />
               <Route path="/photographers/:id" element={<PhotographerProfile />} />
               <Route path="/photographers/:id/book" element={<BookingRequest />} />
               <Route path="/for-photographers" element={<ForPhotographers />} />
@@ -66,8 +68,11 @@ export default function App() {
 
             <Route path="/app" element={<AppShell />}>
               <Route index element={<AppIndex />} />
-              <Route path="studio" element={<Dashboard />} />
-              <Route path="explore" element={<SearchPage />} />
+              <Route path="studio" element={<Navigate to="/app" replace />} />
+              <Route path="feed" element={<Only roles={['client', 'photographer']}><Feed /></Only>} />
+              <Route path="search" element={<SearchPage />} />
+              <Route path="explore" element={<Navigate to="/app/search" replace />} />
+              <Route path="u/:id" element={<ClientProfile />} />
               <Route path="p/:id" element={<PhotographerProfile />} />
               <Route path="p/:id/book" element={<BookingRequest />} />
               <Route path="bookings" element={<Only roles={['client', 'photographer']}><Bookings /></Only>} />

@@ -171,8 +171,8 @@ export default function BookingDetail() {
           <section className="card p-5">
             <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">{isPro ? 'Client' : 'Photographer'}</p>
             <div className="flex items-center gap-3">
-              <Avatar name={otherName} size={48} />
-              <div className="min-w-0"><p className="truncate font-extrabold">{otherName}</p>{!isPro && <Link to={`/app/p/${p.id}`} className="text-sm font-bold text-brand-600">View profile</Link>}</div>
+              <Avatar name={otherName} src={isPro ? db.users.find((u) => u.id === b.clientId)?.avatar : undefined} size={48} />
+              <div className="min-w-0"><p className="truncate font-extrabold">{otherName}</p><Link to={isPro ? `/app/u/${b.clientId}` : `/app/p/${p.id}`} className="text-sm font-bold text-brand-600">View profile</Link></div>
             </div>
             {isPro && clientUser && (
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-sm">

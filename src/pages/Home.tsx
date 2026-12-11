@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Bookmark, CalendarCheck, Heart, MessageCircle, Send, Star } from 'lucide-react';
+import { ArrowRight, Bookmark, CalendarCheck, Heart, MessageCircle, Send, Star } from 'lucide-react';
 import ProCard from '../components/ProCard';
 import { Avatar, Photo } from '../components/ui';
 import { useStore } from '../store/AppStore';
@@ -10,7 +10,7 @@ const faqs = [
   ['How does booking work?', 'Pick a photographer and a service, choose an open date, and send a request. They confirm or decline. Once confirmed, the time is blocked on their calendar and any payment secures your date.'],
   ['When do I pay?', 'Every photographer chooses: in full up front, after the shoot, or a deposit followed by the balance. You always see the terms before you request.'],
   ['How do I get my photos?', 'Photographers share a Dropbox gallery inside your booking. It unlocks when the session is completed and paid.'],
-  ['Is it safe?', 'Photographers are vetted by our team and can verify their ID. Payments run through Stripe, and both sides can leave reviews after every job.'],
+  ['Is it safe?', 'Every photographer on Shutter Connect is reviewed and approved by our team, and can verify their ID. Payments run through Stripe, and both sides can leave reviews after every job.'],
   ['Where is it available?', 'The beta is live in the Lehigh Valley, Pennsylvania, with more regions after launch.'],
 ];
 
@@ -25,7 +25,7 @@ function Phone({ children, tilt = '' }: { children: ReactNode; tilt?: string }) 
 
 export default function Home() {
   const { db } = useStore();
-  const featured = db.photographers.filter((p) => p.status === 'approved' && p.subscriptionActive && p.vetted).slice(0, 3);
+  const featured = db.photographers.filter((p) => p.status === 'approved' && p.subscriptionActive).slice(0, 3);
   const mosaic = ['p3-work-2', 'p1-work-1', 'p4-work-3', 'p7-work-2'];
 
   return (
@@ -36,15 +36,15 @@ export default function Home() {
           <div>
             <p className="eyebrow">Lehigh Valley, PA · now in beta</p>
             <h1 className="mt-4 font-display text-[3.25rem] leading-[.95] sm:text-7xl lg:text-[5.5rem]">
-              Hire a photographer like you'd <em className="text-brand-600">hail a ride.</em>
+              Find a photographer <em className="text-brand-600">near you today.</em>
             </h1>
-            <p className="mt-6 max-w-lg text-lg text-slate-600">Scroll real work from vetted local photographers, message them directly, book a date and pay. Your photos land inside the booking.</p>
+            <p className="mt-6 max-w-lg text-lg text-slate-600">Browse real work from local photographers, message them directly, book a date and handle payment all in one place.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/photographers" className="btn !min-h-[48px] bg-ink !px-6 text-base text-white hover:bg-slate-800">Explore photographers <ArrowRight size={18} /></Link>
+              <Link to="/photographers" className="btn !min-h-[48px] bg-ink !px-6 text-base text-white hover:bg-slate-800">Search photographers <ArrowRight size={18} /></Link>
               <Link to="/signup?role=photographer" className="btn btn-ghost !min-h-[48px] text-base font-bold">I'm a photographer</Link>
             </div>
             <dl className="mt-10 flex gap-8 border-t border-line pt-6 text-sm">
-              <div><dt className="text-slate-500">Vetted pros</dt><dd className="font-display text-3xl">{db.photographers.filter((p) => p.status === 'approved').length}</dd></div>
+              <div><dt className="text-slate-500">Photographers</dt><dd className="font-display text-3xl">{db.photographers.filter((p) => p.status === 'approved').length}</dd></div>
               <div><dt className="text-slate-500">Avg. rating</dt><dd className="font-display text-3xl">4.8</dd></div>
               <div><dt className="text-slate-500">Payments</dt><dd className="font-display text-3xl">Stripe</dd></div>
             </dl>
@@ -60,7 +60,7 @@ export default function Home() {
               <Photo seed={mosaic[3]} w={600} h={780} className="aspect-[4/5] w-full rounded-xl" priority />
             </div>
             <div className="absolute -left-2 top-4 flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-lift sm:-left-8"><span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-100 text-emerald-700"><CalendarCheck size={17} /></span><span className="text-xs leading-tight"><b className="block">Booking confirmed</b><span className="text-slate-500">Sat · 4:00 PM</span></span></div>
-            <div className="absolute -right-2 bottom-8 flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-lift sm:-right-6"><Star size={16} className="fill-amber-400 text-amber-400" /><span className="text-xs leading-tight"><b className="block">4.9 · Vetted</b><span className="text-slate-500">Reyes Light Studio</span></span></div>
+            <div className="absolute -right-2 bottom-8 flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-lift sm:-right-6"><Star size={16} className="fill-amber-400 text-amber-400" /><span className="text-xs leading-tight"><b className="block">4.9 · Top rated</b><span className="text-slate-500">Reyes Light Studio</span></span></div>
           </div>
         </div>
       </section>
@@ -69,7 +69,7 @@ export default function Home() {
       <section id="how" className="container-x grid scroll-mt-20 items-center gap-12 py-20 lg:grid-cols-2 lg:gap-24">
         <div className="order-2 lg:order-1">
           <Phone tilt="lg:-rotate-2">
-            <div className="flex items-center gap-2 px-3 py-2"><Avatar name="Maya Reyes" size={28} /><div className="text-[11px] leading-tight"><b className="flex items-center gap-1">Reyes Light Studio <BadgeCheck size={11} className="fill-brand-600 text-white" /></b><span className="text-slate-500">Bethlehem, PA</span></div></div>
+            <div className="flex items-center gap-2 px-3 py-2"><Avatar name="Maya Reyes" size={28} /><div className="text-[11px] leading-tight"><b className="flex items-center gap-1">Reyes Light Studio</b><span className="text-slate-500">Bethlehem, PA</span></div></div>
             <Photo seed="p1-work-2" w={540} h={675} className="aspect-[4/5] w-full" />
             <div className="flex items-center gap-3 px-3 pt-2.5"><Heart size={20} className="fill-rose-500 text-rose-500" /><MessageCircle size={19} /><Send size={18} /><Bookmark size={19} className="ml-auto" /></div>
             <p className="px-3 pt-1.5 text-[11px] font-bold">1,204 likes</p>
@@ -79,8 +79,8 @@ export default function Home() {
         </div>
         <div className="order-1 lg:order-2">
           <p className="eyebrow">01 · Scroll</p>
-          <h2 className="mt-3 font-display text-5xl leading-none sm:text-6xl">A feed of real work, <em>not stock photos.</em></h2>
-          <p className="mt-5 max-w-md text-lg text-slate-600">Follow the photographers you like. Double-tap to love a shot, save inspiration, and book the person behind it in one tap.</p>
+          <h2 className="mt-3 font-display text-5xl leading-none sm:text-6xl">Real work from <em>real artists</em> in your local area.</h2>
+          <p className="mt-5 max-w-md text-lg text-slate-600">Engage with their work, save inspiration and book the person behind it in a few taps.</p>
           <ul className="mt-6 space-y-2 text-slate-700">
             <li className="flex gap-3"><span className="mt-2.5 h-1 w-6 shrink-0 bg-brand-600" /> Stories, likes, comments and saves</li>
             <li className="flex gap-3"><span className="mt-2.5 h-1 w-6 shrink-0 bg-brand-600" /> Every post links to a bookable photographer</li>
@@ -129,7 +129,7 @@ export default function Home() {
 
       <section className="bg-white py-20">
         <div className="container-x">
-          <div className="mb-8 flex items-end justify-between"><h2 className="font-display text-5xl leading-none sm:text-6xl">Local favourites</h2><Link to="/photographers" className="text-sm font-bold underline-offset-4 hover:underline">View all</Link></div>
+          <div className="mb-8 flex items-end justify-between"><h2 className="font-display text-5xl leading-none sm:text-6xl">Local favorites</h2><Link to="/photographers" className="text-sm font-bold underline-offset-4 hover:underline">View all</Link></div>
           <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">{featured.map((p) => <ProCard key={p.id} p={p} />)}</div>
         </div>
       </section>
@@ -140,10 +140,9 @@ export default function Home() {
           <div>
             <p className="eyebrow !text-sun-300">For photographers</p>
             <h2 className="mt-3 font-display text-5xl leading-[.95] sm:text-7xl">Your whole business, <em>in one app.</em></h2>
-            <p className="mt-5 max-w-lg text-lg text-white/70">Post your work, take bookings, get paid and deliver galleries. One membership, no per-lead fees.</p>
             <div className="mt-7 flex flex-wrap gap-3"><Link to="/signup?role=photographer" className="btn btn-light !min-h-[48px] !px-6 text-base">Apply to join</Link><Link to="/for-photographers" className="btn !min-h-[48px] border border-white/30 text-base text-white hover:bg-white/10">See how it works</Link></div>
           </div>
-          <div className="border-t border-white/20 pt-6 md:border-l md:border-t-0 md:pl-10 md:pt-0"><p className="font-display text-7xl text-sun-300">$199<span className="text-2xl text-white/60"> / year</span></p><p className="mt-1 text-white/70">+ 2.25% per booking. Stripe fees apply.</p></div>
+          <div className="border-t border-white/20 pt-6 md:border-l md:border-t-0 md:pl-10 md:pt-0"><p className="font-display text-7xl text-sun-300">$195<span className="text-2xl text-white/60"> / year</span></p><p className="mt-1 text-white/70">+ 2.25% per booking. Stripe fees apply.</p></div>
         </div>
       </section>
 

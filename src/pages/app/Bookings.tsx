@@ -21,7 +21,7 @@ export default function Bookings() {
 
   return (
     <>
-      <PageHeader title={isPro ? 'Bookings' : 'My bookings'} sub={isPro ? 'Confirm or decline requests and track your shoots.' : 'Requests, confirmed shoots and past sessions.'} action={!isPro && <Link to="/app/explore" className="btn btn-primary">New booking</Link>} />
+      <PageHeader title={isPro ? 'Bookings' : 'My bookings'} sub={isPro ? 'Confirm or decline requests and track your shoots.' : 'Requests, confirmed shoots and past sessions.'} action={!isPro && <Link to="/app/search" className="btn btn-primary">New booking</Link>} />
       {!isPro && list.some((b) => amountDue(b) || (b.status === 'completed' && !b.clientReviewed)) && (
         <section className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4" aria-label="Needs your action">
           <h2 className="mb-2 text-sm font-bold text-amber-900">Needs your action</h2>

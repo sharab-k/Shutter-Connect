@@ -15,10 +15,10 @@ function Shell({ title, sub, children }: { title: string; sub: string; children:
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
         <Link to="/" className="relative"><Logo light /></Link>
         <div className="relative">
-          <h2 className="font-display text-6xl leading-[.95]">Find a photographer. <em className="text-sun-300">Book. Pay. Done.</em></h2>
-          <p className="mt-4 max-w-md text-white/80">A new way of doing business as a photographer. Join the Lehigh Valley beta.</p>
+          <h2 className="font-display text-6xl leading-[.95]">Find a photographer<br /><em className="text-sun-300">Book. Pay. Done.</em></h2>
+          <p className="mt-5 max-w-md text-white/80">A new way of doing business<br />Join the Lehigh Valley beta.</p>
           <ul className="mt-8 space-y-3 text-sm font-semibold">
-            <li className="flex items-center gap-2"><ShieldCheck size={18} className="text-sun-300" /> Vetted photographers & verified identities</li>
+            <li className="flex items-center gap-2"><ShieldCheck size={18} className="text-sun-300" /> Every photographer reviewed and approved</li>
             <li className="flex items-center gap-2"><ShieldCheck size={18} className="text-sun-300" /> Flexible, secure payments with Stripe</li>
             <li className="flex items-center gap-2"><ShieldCheck size={18} className="text-sun-300" /> Photos delivered right inside your booking</li>
           </ul>
@@ -118,7 +118,7 @@ export function Signup() {
               <Field label="City"><select className="input" value={f.city} onChange={(e) => set('city', e.target.value)}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
               <Field label="Main niche"><select className="input" value={f.niche} onChange={(e) => set('niche', e.target.value)}>{NICHES.map((c) => <option key={c}>{c}</option>)}</select></Field>
             </div>
-            <p className="rounded-xl bg-brand-50 p-3 text-xs font-semibold text-brand-800">Photographer accounts are reviewed before going live. Annual membership is $199 plus a 2.25% booking fee.</p>
+            <p className="rounded-xl bg-brand-50 p-3 text-xs font-semibold text-brand-800">Photographer accounts are reviewed before going live. Annual membership is $195 plus a 2.25% booking fee.</p>
           </>
         )}
         {err && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">{err}</p>}

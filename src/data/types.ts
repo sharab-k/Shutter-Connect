@@ -12,6 +12,11 @@ export interface User {
   idStatus: IdStatus;
   emailReminders: boolean;
   joined: string;
+  /** public client profile */
+  username?: string;
+  bio?: string;
+  /** data: URL of the profile picture */
+  avatar?: string;
 }
 
 export interface Service {
@@ -171,7 +176,7 @@ export const CITIES = [
 ] as const;
 
 export const PLATFORM_FEE = 0.0225;
-export const SUBSCRIPTION_PRICE = 199;
+export const SUBSCRIPTION_PRICE = 195;
 
 export interface Comment {
   id: string;
