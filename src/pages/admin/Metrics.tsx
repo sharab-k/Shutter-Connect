@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   const pending = pros.filter((p) => p.status === 'pending');
   const gmv = db.payments.filter((p) => !p.refunded).reduce((s, p) => s + p.amount, 0);
   const fees = db.payments.filter((p) => !p.refunded).reduce((s, p) => s + p.fee, 0);
-  const subs = pros.filter((p) => p.subscriptionActive).length * 199;
+  const subs = pros.filter((p) => p.subscriptionActive).length * 195;
   const openDisputes = db.disputes.filter((d) => d.status === 'open').length;
 
   // last 6 weeks booking volume

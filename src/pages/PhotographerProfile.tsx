@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { BadgeCheck, Bookmark, CalendarDays, ChevronLeft, ChevronRight, Clock, Grid3x3, Heart, Image as ImageIcon, MapPin, MessageCircle, Plus, ShieldCheck, Star, UserCheck, X } from 'lucide-react';
+import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Clock, Grid3x3, Heart, Image as ImageIcon, MapPin, MessageCircle, Plus, ShieldCheck, Star, UserCheck, X } from 'lucide-react';
 import { Avatar, Badge, EmptyState, Photo, Stars, useToast } from '../components/ui';
 import { FollowButton, NewPostModal, PostModal, StoryAvatar } from '../components/social';
 import { nextAvailable, useStore } from '../store/AppStore';
@@ -62,7 +62,7 @@ export default function PhotographerProfile() {
         </div>
         <div className="min-w-0 self-center">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="flex items-center gap-1.5 text-xl font-bold sm:text-2xl">{p.business}{p.vetted && <BadgeCheck size={20} className="fill-brand-600 text-white" aria-label="Stamp of Approval, vetted" />}</h1>
+            <h1 className="flex items-center gap-1.5 text-xl font-bold sm:text-2xl">{p.business}</h1>
             <div className="hidden gap-2 sm:flex">
               {own ? (
                 <><Link to="/app/profile" className="btn btn-outline">Edit profile</Link><button className="btn btn-primary" onClick={() => setNewPost(true)}><Plus size={16} /> New post</button></>

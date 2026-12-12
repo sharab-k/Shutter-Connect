@@ -60,7 +60,7 @@ export default function Feed() {
         </div>
 
         {all.length === 0 && (
-          <EmptyState icon={<Users />} title={tab === 'following' ? 'Follow photographers to fill this feed' : 'No posts yet'} text="Posts from photographers you follow show up here." action={<Link to={base.explore} className="btn btn-primary">Explore photographers</Link>} />
+          <EmptyState icon={<Users />} title={tab === 'following' ? 'Follow photographers to fill this feed' : 'No posts yet'} text="Posts from photographers you follow show up here." action={<Link to={base.explore} className="btn btn-primary">Search photographers</Link>} />
         )}
         {shown.map((p, i) => <PostCard key={p.id} post={p} onOpen={setOpen} priority={i < 2} />)}
 
@@ -75,7 +75,7 @@ export default function Feed() {
             <Camera className="mx-auto mb-2 text-slate-300" size={34} />
             <p className="font-semibold text-ink">You're all caught up</p>
             <p className="mt-1">You've seen the latest posts from local photographers.</p>
-            <Link to={base.explore} className="mt-4 inline-flex btn btn-outline"><Compass size={16} /> Explore more</Link>
+            <Link to={base.explore} className="mt-4 inline-flex btn btn-outline"><Compass size={16} /> Search more</Link>
           </div>
         )}
       </section>

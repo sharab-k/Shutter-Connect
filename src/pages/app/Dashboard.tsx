@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Briefcase, ArrowRight, BadgeCheck, CalendarCheck, Check, Circle, CreditCard, DollarSign, FolderDown, Inbox, Search, Star, UserCheck, Users, Clock } from 'lucide-react';
+import { Briefcase, ArrowRight, CalendarCheck, Check, Circle, CreditCard, DollarSign, FolderDown, Inbox, Search, Star, UserCheck, Users, Clock } from 'lucide-react';
 import { Avatar, Badge, EmptyState, PageHeader, Stat, StatusBadge } from '../../components/ui';
 import { amountDue, useStore } from '../../store/AppStore';
 import { cn, fmtDate, fmtTime, money, money2, todayISO } from '../../lib/utils';
@@ -33,7 +33,7 @@ function ClientDashboard() {
   const actions = mine.filter((b) => amountDue(b) || (b.status === 'completed' && !b.clientReviewed));
   return (
     <>
-      <PageHeader title={`Hi, ${user!.name.split(' ')[0]} 👋`} sub="Here's what's happening with your bookings." action={<Link to="/app/explore" className="btn btn-cta"><Search size={16} /> Find a photographer</Link>} />
+      <PageHeader title={`Hi, ${user!.name.split(' ')[0]} 👋`} sub="Here's what's happening with your bookings." action={<Link to="/app/search" className="btn btn-cta"><Search size={16} /> Find a photographer</Link>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Upcoming" value={upcoming.length} icon={<CalendarCheck size={20} />} />
         <Stat label="Needs your action" value={actions.length} icon={<Clock size={20} />} tone="amber" />
@@ -64,7 +64,7 @@ function ClientDashboard() {
         </section>
         <section className="card min-w-0 p-5">
           <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold">Upcoming</h2><Link to="/app/bookings" className="text-sm font-bold text-brand-600">View all</Link></div>
-          {upcoming.length === 0 ? <EmptyState icon={<CalendarCheck />} title="No upcoming bookings" action={<Link to="/app/explore" className="btn btn-primary">Find a photographer</Link>} /> : upcoming.slice(0, 4).map((b) => <BookingRow key={b.id} b={b} who={proName(b.photographerId)} />)}
+          {upcoming.length === 0 ? <EmptyState icon={<CalendarCheck />} title="No upcoming bookings" action={<Link to="/app/search" className="btn btn-primary">Find a photographer</Link>} /> : upcoming.slice(0, 4).map((b) => <BookingRow key={b.id} b={b} who={proName(b.photographerId)} />)}
         </section>
       </div>
     </>
@@ -78,12 +78,12 @@ function ProDashboard() {
   const requests = mine.filter((b) => b.status === 'requested');
   const upcoming = mine.filter((b) => b.status === 'confirmed' && b.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date));
   const pay = db.payments.filter((p) => p.photographerId === pro.id && !p.refunded);
-  const net = pay.reduce((s, p) => s + p.amount - p.fee, 0);
+  const gross = pay.reduce((s, p) => s + p.amount, 0);
   const r = ratingOf(pro.id);
   const checklist = [
     { done: pro.services.length > 0 && !!pro.bio, label: 'Complete your profile and services', to: '/app/profile' },
     { done: pro.portfolio.length >= 3, label: 'Add at least 3 portfolio photos', to: '/app/profile' },
-    { done: pro.subscriptionActive, label: 'Activate your $199/yr membership', to: '/app/settings' },
+    { done: pro.subscriptionActive, label: 'Activate your $195/yr membership', to: '/app/settings' },
     { done: pro.stripeConnected, label: 'Connect Stripe to get paid', to: '/app/settings' },
     { done: pro.dropboxConnected, label: 'Connect Dropbox for photo delivery', to: '/app/settings' },
     { done: user!.idStatus === 'verified', label: 'Verify your identity', to: '/app/settings' },
@@ -96,7 +96,7 @@ function ProDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="New requests" value={requests.length} icon={<Inbox size={20} />} tone="amber" />
         <Stat label="Upcoming shoots" value={upcoming.length} icon={<CalendarCheck size={20} />} />
-        <Stat label="Net earnings" value={money(net)} icon={<DollarSign size={20} />} tone="green" hint="After 2.25% platform fee" />
+        <Stat label="Gross revenue" value={money(gross)} icon={<DollarSign size={20} />} tone="green" hint="Before 2.25% platform fee" />
         <Stat label="Rating" value={r.count ? r.avg.toFixed(1) : '—'} icon={<Star size={20} />} tone="purple" hint={`${r.count} reviews`} />
       </div>
 
@@ -133,9 +133,6 @@ function ProDashboard() {
           <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-extrabold">Upcoming shoots</h2><Link to="/app/calendar" className="text-sm font-bold text-brand-600">Calendar</Link></div>
           {upcoming.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Nothing scheduled.</p> : upcoming.slice(0, 4).map((b) => <BookingRow key={b.id} b={b} who={b.clientName} />)}
         </section>
-      </div>
-      <div className="mt-6 flex items-center gap-3 rounded-2xl bg-hero p-5 text-white">
-        <BadgeCheck className="shrink-0 text-sun-300" /> <p className="text-sm font-semibold">{pro.vetted ? 'You have the Stamp of Approval badge.' : 'Once approved, you will earn the Stamp of Approval badge.'}</p>
       </div>
     </>
   );

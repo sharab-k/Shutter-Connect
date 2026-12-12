@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, Briefcase, CalendarCheck, CalendarDays, Compass, DollarSign, Gavel, Heart, Home, LayoutDashboard, LogOut, MessageCircle, PlusSquare, Settings, ShieldCheck, Star, UserRound, UserRoundCheck, Users, Wallet, X,
+  BarChart3, Briefcase, CalendarCheck, CalendarDays, DollarSign, Gavel, Heart, Home, LayoutDashboard, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, Star, UserRound, UserRoundCheck, Users, Wallet, X,
 } from 'lucide-react';
 import { Avatar, Logo } from '../components/ui';
 import { NewPostModal } from '../components/social';
@@ -27,7 +27,7 @@ export default function AppShell() {
   const notes = db.notifications.filter((n) => n.userId === user.id).sort((a, b) => b.at - a.at);
   const unreadNotes = notes.filter((n) => !n.read).length;
   const inChat = pathname.startsWith('/app/messages/');
-  const bleed = (pathname === '/app' && role !== 'admin') || pathname.startsWith('/app/messages');
+  const bleed = pathname === '/app/feed' || pathname.startsWith('/app/messages');
   const pending = role === 'photographer' && pro?.status === 'pending';
 
   const side: Item[] =
@@ -40,20 +40,20 @@ export default function AppShell() {
           { to: '/app/disputes', label: 'Disputes', icon: Gavel },
         ]
       : [
-          { to: '/app', label: 'Home', icon: Home, end: true },
-          { to: '/app/explore', label: 'Explore', icon: Compass },
+          ...(role === 'photographer'
+            ? [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true }, { to: '/app/feed', label: 'Feed', icon: Home }, { to: '/app/search', label: 'Search', icon: Search }]
+            : [{ to: '/app', label: 'Search', icon: Search, end: true }, { to: '/app/feed', label: 'Feed', icon: Home }]),
           { to: '/app/messages', label: 'Messages', icon: MessageCircle, badge: unreadMsgs },
           { to: '/app/bookings', label: 'Bookings', icon: CalendarCheck },
           ...(role === 'photographer'
             ? [
-                { to: '/app/studio', label: 'Studio', icon: LayoutDashboard },
                 { to: '/app/calendar', label: 'Calendar', icon: CalendarDays },
                 { to: '/app/services', label: 'Services', icon: Briefcase },
                 { to: '/app/earnings', label: 'Earnings', icon: Wallet },
                 { to: '/app/reviews', label: 'Reviews', icon: Star },
                 { to: pro ? `/app/p/${pro.id}` : '/app/profile', label: 'Profile', icon: UserRound },
               ]
-            : [{ to: '/app/settings', label: 'Profile', icon: UserRound }]),
+            : [{ to: `/app/u/${user.id}`, label: 'Profile', icon: UserRound }]),
         ];
   if (role !== 'admin') side.push({ to: '/app/settings', label: 'Settings', icon: Settings });
   const sideUnique = side.filter((x, i, a) => a.findIndex((y) => y.label === x.label) === i);
@@ -62,8 +62,8 @@ export default function AppShell() {
     role === 'admin'
       ? sideUnique.slice(0, 5)
       : role === 'photographer'
-        ? [side[0], side[1], { to: '#new', label: 'Create', icon: PlusSquare }, side[2], { to: '/app/studio', label: 'Studio', icon: LayoutDashboard }]
-        : [side[0], side[1], side[2], side[3], { to: '/app/settings', label: 'Profile', icon: UserRound }];
+        ? [side[0], side[1], { to: '#new', label: 'Create', icon: PlusSquare }, side[2], side[3]]
+        : [side[0], side[1], side[2], side[3], side[4]];
 
   const linkCls = (active: boolean) => cn('relative flex min-h-[48px] items-center gap-4 rounded-lg px-3 text-[15px] transition hover:bg-slate-100', active ? 'font-bold' : 'font-medium');
 
@@ -117,12 +117,12 @@ export default function AppShell() {
           <div className="border-b border-amber-100 bg-amber-50 px-4 py-2.5 text-center text-sm font-semibold text-amber-800"><ShieldCheck size={15} className="mr-1.5 inline" /> Your application is under review. Your profile goes live once our team approves it.</div>
         )}
         {role === 'photographer' && pro?.status === 'approved' && !pro.subscriptionActive && (
-          <div className="border-b border-brand-100 bg-brand-50 px-4 py-2.5 text-center text-sm font-semibold text-brand-800">You're approved! <Link to="/app/settings" className="underline">Activate your $199/yr membership</Link> to appear in search and receive bookings.</div>
+          <div className="border-b border-brand-100 bg-brand-50 px-4 py-2.5 text-center text-sm font-semibold text-brand-800">You're approved! <Link to="/app/settings" className="underline">Activate your $195/yr membership</Link> to appear in search and receive bookings.</div>
         )}
 
         <main id="main" tabIndex={-1} className={cn('outline-none', inChat || pathname.startsWith('/app/messages') ? '' : 'pb-16 md:pb-0')}>
           {bleed ? (
-            pathname === '/app' ? <div className="sm:px-6 sm:py-6"><Outlet context={{ openNewPost: () => setNewPost(true) }} /></div> : <Outlet />
+            pathname === '/app/feed' ? <div className="sm:px-6 sm:py-6"><Outlet context={{ openNewPost: () => setNewPost(true) }} /></div> : <Outlet />
           ) : (
             <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 md:py-8"><Outlet context={{ openNewPost: () => setNewPost(true) }} /></div>
           )}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BadgeCheck, Bookmark, ChevronLeft, ChevronRight, Heart, ImagePlus, Link2, MessageCircle, MoreHorizontal, Send, X } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, Heart, ImagePlus, Link2, MessageCircle, MoreHorizontal, Send, X } from 'lucide-react';
 import { Avatar, Photo, useToast } from './ui';
 import { useStore } from '../store/AppStore';
 import { cn, money, timeAgo } from '../lib/utils';
@@ -99,7 +99,6 @@ export function PostCard({ post, onOpen, priority }: { post: Post; onOpen: (id: 
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5">
             <Link to={base.pro(pro.id)} className="truncate text-sm font-bold hover:opacity-70">{pro.business}</Link>
-            {pro.vetted && <BadgeCheck size={14} className="shrink-0 fill-brand-600 text-white" aria-label="Vetted" />}
             {!own && !following && <><span className="text-slate-400">·</span><button onClick={() => need() && toggleFollow(pro.id)} className="text-sm font-bold text-brand-600 hover:text-brand-800">Follow</button></>}
           </div>
           <p className="truncate text-xs text-slate-500">{post.location}</p>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Check, ExternalLink, UserRoundCheck, X } from 'lucide-react';
-import { Avatar, Badge, EmptyState, PageHeader, Tabs, VettedBadge, useToast } from '../../components/ui';
+import { Check, ExternalLink, UserRoundCheck, X } from 'lucide-react';
+import { Avatar, Badge, EmptyState, PageHeader, Tabs, useToast } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
 import { cn, fmtDate } from '../../lib/utils';
 import type { ProStatus } from '../../data/types';
@@ -49,23 +49,21 @@ export function Applications() {
 }
 
 export function AdminPhotographers() {
-  const { db, toggleVetted, setProStatus } = useStore();
+  const { db, setProStatus } = useStore();
   const toast = useToast();
   return (
     <>
-      <PageHeader title="Photographers" sub="Manage badges and visibility." />
+      <PageHeader title="Photographers" sub="Manage photographer visibility." />
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[40rem] text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Photographer</th><th>City</th><th>Status</th><th>Badge</th><th className="px-5 text-right">Actions</th></tr></thead>
+          <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Photographer</th><th>City</th><th>Status</th><th className="px-5 text-right">Actions</th></tr></thead>
           <tbody>
             {db.photographers.map((p) => (
               <tr key={p.id} className="border-t border-slate-50">
                 <td className="px-5 py-3"><div className="flex items-center gap-3"><Avatar name={p.name} size={34} /><div><p className="font-bold">{p.business}</p><p className="text-xs text-slate-500">{p.name}</p></div></div></td>
                 <td>{p.city}</td>
                 <td><Badge tone={p.status === 'approved' ? 'green' : p.status === 'pending' ? 'amber' : 'red'} className="capitalize">{p.status}</Badge></td>
-                <td>{p.vetted ? <VettedBadge /> : <span className="text-slate-400">None</span>}</td>
                 <td className="px-5 text-right">
-                  <button className={cn('btn btn-ghost !py-1.5')} onClick={() => { toggleVetted(p.id); toast(p.vetted ? 'Badge removed.' : 'Badge granted.', 'info'); }}><BadgeCheck size={15} /> {p.vetted ? 'Revoke badge' : 'Grant badge'}</button>
                   {p.status === 'approved' && <button className="btn btn-ghost !py-1.5 text-rose-600" onClick={() => { setProStatus(p.id, 'rejected'); toast('Photographer suspended.', 'info'); }}>Suspend</button>}
                 </td>
               </tr>
